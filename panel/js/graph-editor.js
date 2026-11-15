@@ -59,6 +59,7 @@
       handleSize: 14,
       handleLineThickness: 1,
       handleImage: { src: '', name: '' },
+      showGraphGrid: true,
       rgbMode: false
     },
     drag: null,
@@ -717,6 +718,7 @@
       state.settings.handleSize = clamp(Number(incoming.handleSize) || 14, 8, 32);
       state.settings.handleLineThickness = clamp(Number(incoming.handleLineThickness) || 1, 0.5, 4);
       state.settings.handleImage = incoming.handleImage || { src: '', name: '' };
+      state.settings.showGraphGrid = !incoming.flowPageVisibility || incoming.flowPageVisibility.graphGrid !== false;
       state.settings.rgbMode = !!incoming.rgbMode;
       state.lastSettingsRaw = raw;
       applySettings();
@@ -1068,6 +1070,10 @@
   }
 
   function drawGrid(ctx, plot, view) {
+    if (state.settings.showGraphGrid === false) {
+      return;
+    }
+
     ctx.save();
     ctx.lineWidth = 1;
 

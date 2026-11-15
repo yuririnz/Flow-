@@ -2670,3 +2670,159 @@ button.settings-sidebar-footer {
 .settings-media-status.is-warning {
   color: #fde68a;
 }
+
+.settings-feature-list,
+.settings-faq-list {
+  padding: 0 18px;
+}
+
+.settings-feature-row {
+  border-bottom: 1px solid var(--mtp-border);
+  padding: 13px 0;
+}
+
+.settings-feature-row:last-child,
+.settings-faq-item:last-child {
+  border-bottom: 0;
+}
+
+.settings-feature-row h3 {
+  color: #e5e5e5;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.settings-feature-row p,
+.settings-faq-item p {
+  color: var(--mtp-text-muted);
+  font-size: 11px;
+  line-height: 1.55;
+  margin: 4px 0 0;
+}
+
+.settings-faq-item {
+  border-bottom: 1px solid var(--mtp-border);
+}
+
+.settings-faq-item summary {
+  color: #e5e5e5;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.45;
+  list-style: none;
+  padding: 13px 25px 13px 0;
+  position: relative;
+}
+
+.settings-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-faq-item summary::after {
+  border-bottom: 1px solid var(--mtp-text-muted);
+  border-right: 1px solid var(--mtp-text-muted);
+  content: '';
+  height: 7px;
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 140ms ease, border-color 140ms ease;
+  width: 7px;
+}
+
+.settings-faq-item[open] summary::after {
+  border-color: #ffffff;
+  transform: translateY(-20%) rotate(225deg);
+}
+
+.settings-faq-item summary:hover,
+.settings-faq-item summary:focus-visible {
+  color: #ffffff;
+}
+
+.settings-faq-item summary:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 3px;
+}
+
+.settings-faq-item p {
+  margin: -1px 24px 14px 0;
+}
+
+/* Keep the active settings color as-is while its capsule slides between sections. */
+.settings-navigation {
+  position: relative;
+}
+
+.settings-navigation-indicator {
+  background: transparent;
+  height: 40px;
+  left: 10px;
+  pointer-events: none;
+  position: absolute;
+  right: 10px;
+  top: 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--transition-normal);
+  visibility: hidden;
+  z-index: 0;
+}
+
+.settings-navigation-indicator__surface {
+  background: hsl(var(--sh-accent));
+  border-radius: calc(var(--sh-radius) - 2px);
+  inset: 0;
+  position: absolute;
+  transform: scaleY(1);
+  transform-origin: center center;
+  transition: transform var(--transition-fast);
+}
+
+.settings-navigation.is-ready:not(.is-profile-active) .settings-navigation-indicator {
+  visibility: visible;
+}
+
+.settings-navigation:not(.is-ready) .settings-navigation-indicator {
+  transition: none;
+}
+
+.settings-navigation-item {
+  position: relative;
+  z-index: 1;
+}
+
+.settings-navigation-item.is-active,
+.settings-navigation-item.is-active:hover {
+  background: transparent;
+}
+
+.settings-navigation.is-swiping-down .settings-navigation-indicator__surface {
+  transform: scaleY(1.1);
+  transform-origin: top center;
+}
+
+.settings-navigation.is-swiping-up .settings-navigation-indicator__surface {
+  transform: scaleY(1.1);
+  transform-origin: bottom center;
+}
+
+.settings-navigation.is-swiping-down .settings-navigation-indicator__surface,
+.settings-navigation.is-swiping-up .settings-navigation-indicator__surface {
+  border-radius: calc(var(--sh-radius) - 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-navigation-indicator,
+  .settings-navigation-indicator__surface {
+    transition-duration: 120ms;
+  }
+
+  .settings-navigation.is-swiping-down .settings-navigation-indicator__surface,
+  .settings-navigation.is-swiping-up .settings-navigation-indicator__surface {
+    transform: scaleY(1.02);
+  }
+}

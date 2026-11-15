@@ -23,7 +23,12 @@
       expressionMode: true,
       previewButton: true,
       emojiBrowser: true,
-      previewBar: true
+      createLibrary: true,
+      importLibrary: true,
+      exportLibrary: true,
+      deleteLibrary: true,
+      previewBar: true,
+      graphGrid: true
     };
   }
 
@@ -73,6 +78,7 @@
       liquidGlassApply: false,
       motionToolTextLabels: false,
       placeNewNullAtTop: false,
+      showTooltips: true,
       applyShortcutKey: 'Alt',
       flowPageVisibility: getDefaultFlowPageVisibility(),
       background: {
@@ -126,6 +132,7 @@
       backgroundEffect: backgroundEffect,
       disableSnowflake: backgroundEffect === 'none',
       rgbMode: !!incoming.rgbMode,
+      showTooltips: incoming.showTooltips !== false,
       autoApply: !!incoming.autoApply,
       liquidGlassApply: !!incoming.liquidGlassApply,
       motionToolTextLabels: !!incoming.motionToolTextLabels,
@@ -390,6 +397,7 @@
     els.liquidGlassApply = document.getElementById('settingsLiquidGlassApply');
     els.motionToolTextLabels = document.getElementById('settingsMotionToolTextLabels');
     els.placeNewNullAtTop = document.getElementById('settingsPlaceNewNullAtTop');
+    els.showTooltips = document.getElementById('settingsShowTooltips');
     els.flowPageVisibility = document.querySelectorAll('[data-flow-page-visibility]');
     els.hideHomeIndicator = document.getElementById('settingsHideHomeIndicator');
     els.backgroundEffect = document.getElementById('settingsBackgroundEffect');
@@ -513,6 +521,13 @@
     if (els.placeNewNullAtTop) {
       els.placeNewNullAtTop.addEventListener('change', function () {
         settings.placeNewNullAtTop = els.placeNewNullAtTop.checked;
+        saveSettings();
+      });
+    }
+
+    if (els.showTooltips) {
+      els.showTooltips.addEventListener('change', function () {
+        settings.showTooltips = els.showTooltips.checked;
         saveSettings();
       });
     }
@@ -926,6 +941,9 @@
     }
     if (els.placeNewNullAtTop) {
       els.placeNewNullAtTop.checked = settings.placeNewNullAtTop;
+    }
+    if (els.showTooltips) {
+      els.showTooltips.checked = settings.showTooltips !== false;
     }
     for (var visibilityIndex = 0; visibilityIndex < els.flowPageVisibility.length; visibilityIndex++) {
       var visibilityInput = els.flowPageVisibility[visibilityIndex];

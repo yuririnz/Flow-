@@ -4,9 +4,12 @@
   var STORAGE_KEY = 'flow.settings.activeSection';
   var tabButtons = document.querySelectorAll('[data-settings-tab]');
   var sections = document.querySelectorAll('[data-settings-section]');
+  var navigation = document.querySelector('.settings-navigation');
+  var navigationIndicator = navigation ? navigation.querySelector('.settings-navigation-indicator') : null;
   var title = document.getElementById('settingsSectionTitle');
   var description = document.getElementById('settingsSectionDescription');
   var body = document.querySelector('.settings-body');
+  var navigationIndicatorTimer = null;
 
   if (!tabButtons.length || !sections.length) {
     return;
@@ -36,6 +39,67 @@
     } catch (error) {}
   }
 
+  function updateNavigationIndicator(name) {
+    if (!navigation || !navigationIndicator) {
+      return;
+    }
+
+    var targetButton = null;
+    var navItems = navigation.querySelectorAll('.settings-navigation-item[data-settings-tab]');
+    var previousName = navigation.getAttribute('data-active-tab');
+    var previousIndex = -1;
+    var targetIndex = -1;
+
+    for (var i = 0; i < navItems.length; i += 1) {
+      var itemName = navItems[i].getAttribute('data-settings-tab');
+
+      if (itemName === name) {
+        targetButton = navItems[i];
+        targetIndex = i;
+      }
+
+      if (itemName === previousName) {
+        previousIndex = i;
+      }
+    }
+
+    if (!targetButton) {
+      navigation.classList.add('is-profile-active');
+
+      if (navigationIndicatorTimer) {
+        window.clearTimeout(navigationIndicatorTimer);
+        navigationIndicatorTimer = null;
+      }
+
+      navigation.classList.remove('is-swiping-down', 'is-swiping-up');
+      navigation.classList.add('is-ready');
+      return;
+    }
+
+    navigation.classList.remove('is-profile-active');
+    var targetY = targetButton.getBoundingClientRect().top - navigation.getBoundingClientRect().top;
+    navigationIndicator.style.transform = 'translate3d(0, ' + targetY + 'px, 0)';
+
+    if (navigation.classList.contains('is-ready') && previousIndex !== -1 && targetIndex !== previousIndex) {
+      if (navigationIndicatorTimer) {
+        window.clearTimeout(navigationIndicatorTimer);
+      }
+
+      navigation.classList.remove('is-swiping-down', 'is-swiping-up');
+      void navigationIndicator.offsetWidth;
+      navigation.classList.add(targetIndex > previousIndex ? 'is-swiping-down' : 'is-swiping-up');
+      navigationIndicatorTimer = window.setTimeout(function () {
+        navigation.classList.remove('is-swiping-down', 'is-swiping-up');
+        navigationIndicatorTimer = null;
+      }, 140);
+    } else {
+      navigation.classList.remove('is-swiping-down', 'is-swiping-up');
+    }
+
+    navigation.setAttribute('data-active-tab', name);
+    navigation.classList.add('is-ready');
+  }
+
   function activateSection(name, shouldFocus) {
     var activeSection = null;
     var firstMatchingButton = null;
@@ -63,6 +127,8 @@
         firstMatchingButton = tabButtons[j];
       }
     }
+
+    updateNavigationIndicator(name);
 
     if (activeSection) {
       var nextTitle = activeSection.getAttribute('data-settings-title') || 'Settings';
@@ -104,7 +170,7 @@
     tabButtons[i].addEventListener('keydown', function (event) {
       var key = event.key || event.keyCode;
       var currentName = event.currentTarget.getAttribute('data-settings-tab');
-      var order = ['appearance', 'background', 'handles', 'flow-page', 'behavior', 'profile'];
+      var order = ['appearance', 'background', 'handles', 'flow-page', 'behavior', 'features', 'faq', 'profile'];
       var currentIndex = order.indexOf(currentName);
       var nextIndex = currentIndex;
 

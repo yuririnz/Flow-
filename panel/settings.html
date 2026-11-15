@@ -19,6 +19,9 @@
       <aside class="settings-sidebar">
 
         <nav class="settings-navigation" aria-label="Flow settings">
+          <span class="settings-navigation-indicator" aria-hidden="true">
+            <span class="settings-navigation-indicator__surface"></span>
+          </span>
           <button class="settings-navigation-item is-active" type="button" data-settings-tab="appearance">
             <i class="fa-solid fa-palette"></i>
             <span data-i18n="appearance">Appearance</span>
@@ -38,6 +41,14 @@
           <button class="settings-navigation-item" type="button" data-settings-tab="behavior">
             <i class="fa-solid fa-sliders"></i>
             <span data-i18n="behavior">Behavior</span>
+          </button>
+          <button class="settings-navigation-item" type="button" data-settings-tab="features">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span data-i18n="features">Features</span>
+          </button>
+          <button class="settings-navigation-item" type="button" data-settings-tab="faq">
+            <i class="fa-regular fa-circle-question"></i>
+            <span data-i18n="faq">FAQ</span>
           </button>
         </nav>
 
@@ -251,6 +262,19 @@
           >
             <div class="settings-group">
               <header class="settings-group-header">
+                <h2 data-i18n="graphEditor">Graph Editor</h2>
+                <p data-i18n="graphEditorHint">Choose whether the graph background grid is visible.</p>
+              </header>
+
+              <label class="settings-toggle-row">
+                <span data-i18n="showGraphGrid">Show Graph Grid</span>
+                <input type="checkbox" id="settingsShowGraphGrid" data-flow-page-visibility="graphGrid" checked />
+                <i></i>
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <header class="settings-group-header">
                 <h2 data-i18n="easingControls">Easing Controls</h2>
                 <p data-i18n="easingControlsHint">Show only the easing direction controls you use.</p>
               </header>
@@ -303,6 +327,30 @@
                 <input type="checkbox" id="settingsShowEmojiBrowser" data-flow-page-visibility="emojiBrowser" checked />
                 <i></i>
               </label>
+
+              <label class="settings-toggle-row">
+                <span data-i18n="showCreateLibrary">Show Create Library</span>
+                <input type="checkbox" id="settingsShowCreateLibrary" data-flow-page-visibility="createLibrary" checked />
+                <i></i>
+              </label>
+
+              <label class="settings-toggle-row">
+                <span data-i18n="showImportLibrary">Show Import Library</span>
+                <input type="checkbox" id="settingsShowImportLibrary" data-flow-page-visibility="importLibrary" checked />
+                <i></i>
+              </label>
+
+              <label class="settings-toggle-row">
+                <span data-i18n="showExportLibrary">Show Export Library</span>
+                <input type="checkbox" id="settingsShowExportLibrary" data-flow-page-visibility="exportLibrary" checked />
+                <i></i>
+              </label>
+
+              <label class="settings-toggle-row">
+                <span data-i18n="showDeleteLibrary">Show Delete Library</span>
+                <input type="checkbox" id="settingsShowDeleteLibrary" data-flow-page-visibility="deleteLibrary" checked />
+                <i></i>
+              </label>
             </div>
 
             <div class="settings-group">
@@ -314,6 +362,19 @@
               <label class="settings-toggle-row">
                 <span data-i18n="showPreviewBar">Show Movement Preview Bar</span>
                 <input type="checkbox" id="settingsShowPreviewBar" data-flow-page-visibility="previewBar" checked />
+                <i></i>
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <header class="settings-group-header">
+                <h2 data-i18n="tooltips">Tooltips</h2>
+                <p data-i18n="tooltipsHint">Show helpful labels when you point to Flow controls.</p>
+              </header>
+
+              <label class="settings-toggle-row">
+                <span data-i18n="showTooltips">Show Tooltips</span>
+                <input type="checkbox" id="settingsShowTooltips" checked />
                 <i></i>
               </label>
             </div>
@@ -413,6 +474,186 @@
                   <option value="particles" data-i18n="glowingParticles">Particles</option>
                   <option value="none" data-i18n="effectOff">Off</option>
                 </select>
+              </div>
+            </div>
+          </section>
+          <section
+            class="settings-section"
+            data-settings-section="features"
+            data-settings-title="Features"
+            data-settings-title-key="features"
+            data-settings-description="Explore the curve, preset, and motion tools included in Flow."
+            data-settings-description-key="featuresDescription"
+          >
+            <div lang="en">
+              <div class="settings-group">
+                <header class="settings-group-header">
+                  <h2>Curve Editor</h2>
+                  <p>Shape easing directly in the graph and apply it to your animation.</p>
+                </header>
+                <div class="settings-feature-list">
+                  <article class="settings-feature-row">
+                    <h3>Seven curve modes</h3>
+                    <p>Choose Bezier, 4-Key, Custom, Elastic, Bounce, Wave, or Steps to build the motion you need.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Direct graph editing</h3>
+                    <p>Drag graph handles, enter exact Bezier values, switch between value and speed graphs, and undo graph edits.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Read and apply easing</h3>
+                    <p>Read supported keyframe easing into the graph, choose Ease In, Ease Out, or both, then apply the result.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Expanded graph editor</h3>
+                    <p>Open the graph in a larger, resizable workspace when you need more room to edit.</p>
+                  </article>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <header class="settings-group-header">
+                  <h2>Presets &amp; Libraries</h2>
+                  <p>Reuse curves and organize them into libraries.</p>
+                </header>
+                <div class="settings-feature-list">
+                  <article class="settings-feature-row">
+                    <h3>Curve preset collection</h3>
+                    <p>Browse the built-in easing curves and apply a preset with one click.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Your own presets</h3>
+                    <p>Save a curve you have edited so it is ready to use again.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Library management</h3>
+                    <p>Create, import, export, and delete preset libraries from the toolbar beside the library selector.</p>
+                  </article>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <header class="settings-group-header">
+                  <h2>Motion Workflows</h2>
+                  <p>Preview, express, and speed up common animation tasks.</p>
+                </header>
+                <div class="settings-feature-list">
+                  <article class="settings-feature-row">
+                    <h3>Movement preview</h3>
+                    <p>Preview the selected motion before applying it, and use the preview strip to scrub through the movement.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Expression mode</h3>
+                    <p>Switch to Flow's expression-based workflow for working with animation expressions.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Motion Tools</h3>
+                    <p>Use quick actions for anchor points, layer sequencing and alignment, shape selection, nulls, solids, pre-composing, and common effects.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Emoji browser</h3>
+                    <p>Open the integrated emoji browser to find and use emoji assets in your project.</p>
+                  </article>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <header class="settings-group-header">
+                  <h2>Appearance &amp; Personalization</h2>
+                  <p>Make the Flow panel more comfortable for your workflow.</p>
+                </header>
+                <div class="settings-feature-list">
+                  <article class="settings-feature-row">
+                    <h3>Colors and graph backgrounds</h3>
+                    <p>Customize interface, graph, handle, and home-indicator colors; add an image, GIF, or video behind the graph.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Graph handles</h3>
+                    <p>Choose a built-in handle shape or upload a PNG/GIF, then adjust its size and line thickness.</p>
+                  </article>
+                  <article class="settings-feature-row">
+                    <h3>Panel preferences</h3>
+                    <p>Show or hide controls, manage tooltips, choose a background effect and language, and customize the settings profile.</p>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="settings-section"
+            data-settings-section="faq"
+            data-settings-title="FAQ"
+            data-settings-title-key="faq"
+            data-settings-description="Quick answers to common questions about using Flow."
+            data-settings-description-key="faqDescription"
+          >
+            <div class="settings-group" lang="en">
+              <header class="settings-group-header">
+                <h2>Frequently Asked Questions</h2>
+                <p>Open a question to see the answer.</p>
+              </header>
+              <div class="settings-faq-list">
+                <details class="settings-faq-item">
+                  <summary>How do I apply a curve?</summary>
+                  <p>Select keyframes in an active composition, choose a curve or preset, set the easing direction, and click Apply.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Why does Apply not change my animation?</summary>
+                  <p>Make sure a composition is active and that the selected property has supported keyframes selected. Some tools also need selected layers or properties.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>What is the difference between the curve modes?</summary>
+                  <p>Bezier is the standard curve editor; 4-Key, Custom, Elastic, Bounce, Wave, and Steps provide alternate ways to shape timing or values.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>How can I enter exact Bezier values?</summary>
+                  <p>Click the coordinate readout below the graph, enter the values, and confirm them to update the curve.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Can Flow read easing from existing keyframes?</summary>
+                  <p>Yes. Select supported animated keyframes and use the Read Values control to bring their easing into the graph.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>How do I preview movement before applying it?</summary>
+                  <p>Turn on the Movement Preview button. If the preview strip is visible, drag along it to scrub through the motion.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Can I use Auto Apply or change the Apply shortcut?</summary>
+                  <p>Auto Apply applies the current non-Bezier curve when you choose it. For manual apply, set a key in Behavior settings and press it twice. Both options are in Behavior.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Where can I find easing presets?</summary>
+                  <p>Browse the preset thumbnails below the graph. Choose a library from the dropdown to switch between available collections.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>How do I save my own curve as a preset?</summary>
+                  <p>Edit the graph, then use Save as Preset in the graph controls to add the curve to your current library.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>How do I create, import, or export a library?</summary>
+                  <p>Use the plus, import, and export buttons beside the library dropdown. The trash button deletes the selected library.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Why did a Motion Tool do nothing?</summary>
+                  <p>Check that the composition is active and select the layers, keyframes, or shape properties required by that action.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Where will a newly created null layer appear?</summary>
+                  <p>By default, it is placed above the selected layer. Turn on Place New Null at Top in Behavior settings to put it at the top of the layer stack.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Can I customize the graph's appearance?</summary>
+                  <p>Yes. Appearance, Background, and Handles settings let you change colors, background media, handle style, size, and line thickness.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Can I hide controls or turn off tooltips?</summary>
+                  <p>Yes. Open Flow Page settings to choose which controls appear and whether tooltips are shown.</p>
+                </details>
+                <details class="settings-faq-item">
+                  <summary>Why is my graph background video not playing?</summary>
+                  <p>CEP video support depends on the After Effects runtime. H.264 MP4 with 8-bit yuv420p, a moderate resolution, and a constant frame rate is the most reliable choice.</p>
+                </details>
               </div>
             </div>
           </section>

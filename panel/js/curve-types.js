@@ -69,6 +69,7 @@
     suppressCustomDblClick: false,
     previewFrame: null,
     previewResetTimer: null,
+    modeIndicatorTimer: null,
     previewStart: null,
     previewProgress: 0,
     previewTrackWidth: 0,
@@ -452,7 +453,12 @@
       expressionMode: true,
       previewButton: true,
       emojiBrowser: true,
-      previewBar: true
+      createLibrary: true,
+      importLibrary: true,
+      exportLibrary: true,
+      deleteLibrary: true,
+      previewBar: true,
+      graphGrid: true
     };
   }
 
@@ -555,6 +561,7 @@
       backgroundEffect: backgroundEffect,
       disableSnowflake: backgroundEffect === 'none',
       rgbMode: !!merged.rgbMode,
+      showTooltips: merged.showTooltips !== false,
       autoApply: !!merged.autoApply,
       liquidGlassApply: !!merged.liquidGlassApply,
       motionToolTextLabels: !!merged.motionToolTextLabels,
@@ -585,6 +592,8 @@
     els.body = document.body;
     els.container = document.getElementById('container');
     els.graphPanel = document.getElementById('graphPanel');
+    els.modeTabs = document.getElementById('curveModeTabs');
+    els.modeIndicator = document.getElementById('curveModeIndicator');
     els.tabs = document.querySelectorAll('[data-curve-mode]');
     els.graphTop = document.getElementById('graphPanel-top');
     els.divider = document.getElementById('divider');
@@ -617,6 +626,10 @@
     els.easeButton = document.querySelector('label[for="Both"]');
     els.easeInButton = document.querySelector('label[for="In"]');
     els.emojiBrowserButton = document.getElementById('btn_emojiBrowserMode');
+    els.createLibraryButton = document.getElementById('btn_newLibrary');
+    els.importLibraryButton = document.getElementById('btn_importLibrary');
+    els.exportLibraryButton = document.getElementById('btn_exportLibrary');
+    els.deleteLibraryButton = document.getElementById('btn_deleteLibrary');
     els.motionToolsPanel = document.getElementById('motionToolsPanel');
     els.expressionPanel = document.getElementById('curveExpressionPanel');
     els.emojiBrowserPanel = document.getElementById('emojiBrowserPanel');
@@ -1006,6 +1019,18 @@
     }
 
     els.applyButton.addEventListener('click', function (event) {
+      var selectedDirection = document.querySelector('input[name="easeDirection"]:checked');
+      if (!selectedDirection || ['0', '1', '2'].indexOf(selectedDirection.value) === -1) {
+        var defaultDirection = document.getElementById('Both');
+        if (defaultDirection) {
+          defaultDirection.checked = true;
+
+          var directionChange = document.createEvent('HTMLEvents');
+          directionChange.initEvent('change', true, false);
+          defaultDirection.dispatchEvent(directionChange);
+        }
+      }
+
       if (state.expressionMode) {
         event.preventDefault();
         event.stopPropagation();
@@ -2295,6 +2320,11 @@
 
     if (window.ResizeObserver) {
       var dividerResizeObserver = new window.ResizeObserver(function () {
+        if (state.dividerDrag) {
+          positionDividerOverlay();
+          return;
+        }
+
         restoreGraphPanelHeight(false);
         positionDividerOverlay();
       });
@@ -2346,7 +2376,7 @@
     var containerRect = els.container.getBoundingClientRect();
     var panelWidth = getGraphPanelWidth();
     var chrome = getGraphPanelChromeHeight();
-    var minGraphTop = Math.max(172, Math.min(210, panelWidth * 0.62));
+    var minGraphTop = 112;
     var maxGraphTop = Math.max(minGraphTop, Math.min(270, panelWidth * 0.9));
     var lowerReserve = Math.max(118, Math.min(172, containerRect.height * 0.28));
     var min = Math.round(chrome + minGraphTop);
@@ -2677,6 +2707,7 @@
     applyActiveColors();
     applyHandleAppearance(document.documentElement);
     applyFlowPageVisibility();
+    applyTooltipVisibility();
     renderGraphBackground();
     render();
     registerApplyShortcutInterest();
@@ -2740,6 +2771,10 @@
     setFlowElementVisible(els.expressionButton, visibility.expressionMode);
     setFlowElementVisible(els.previewButton, visibility.previewButton);
     setFlowElementVisible(els.emojiBrowserButton, visibility.emojiBrowser);
+    setFlowElementVisible(els.createLibraryButton, visibility.createLibrary);
+    setFlowElementVisible(els.importLibraryButton, visibility.importLibrary);
+    setFlowElementVisible(els.exportLibraryButton, visibility.exportLibrary);
+    setFlowElementVisible(els.deleteLibraryButton, visibility.deleteLibrary);
     setFlowElementVisible(els.previewStrip, visibility.previewBar);
     updateLibraryToolbarWidth();
 
@@ -2767,6 +2802,58 @@
       updateMotionToolsModeState();
       updateEmojiBrowserModeState();
     }
+  }
+
+  function applyTooltipVisibility() {
+    var shouldShowTooltips = state.settings.showTooltips !== false;
+    var titledElements = document.querySelectorAll('[title], [data-flow-tooltip-title]');
+    var index;
+
+    document.documentElement.classList.toggle('flow-tooltips-disabled', !shouldShowTooltips);
+
+    for (index = 0; index < titledElements.length; index += 1) {
+      var element = titledElements[index];
+      var savedTitle = element.getAttribute('data-flow-tooltip-title');
+
+      if (shouldShowTooltips && savedTitle !== null) {
+        if (!element.hasAttribute('title')) {
+          element.setAttribute('title', savedTitle);
+        }
+        element.removeAttribute('data-flow-tooltip-title');
+      } else if (!shouldShowTooltips && element.hasAttribute('title')) {
+        element.setAttribute('data-flow-tooltip-title', element.getAttribute('title'));
+        element.removeAttribute('title');
+      }
+    }
+
+    dispatchTooltipVisibilityChanged(shouldShowTooltips);
+  }
+
+  function dispatchTooltipVisibilityChanged(shouldShowTooltips) {
+    var event = {
+      type: 'SHOW_TOOLTIPS_CHANGED',
+      scope: 'APPLICATION',
+      appId: '',
+      extensionId: '',
+      data: shouldShowTooltips
+    };
+
+    try {
+      if (window.CSInterface) {
+        var cs = new window.CSInterface();
+
+        if (cs && typeof cs.dispatchEvent === 'function') {
+          cs.dispatchEvent(event);
+          return;
+        }
+      }
+    } catch (error) {}
+
+    try {
+      if (window.__adobe_cep__ && typeof window.__adobe_cep__.dispatchEvent === 'function') {
+        window.__adobe_cep__.dispatchEvent(event);
+      }
+    } catch (error) {}
   }
 
   function applyActiveColors() {
@@ -3140,6 +3227,30 @@
     }
 
     state.mode = mode;
+
+    if (els.modeTabs) {
+      els.modeTabs.setAttribute('data-active-mode', mode);
+
+      if (previousMode !== mode && els.modeIndicator && options.animate !== false) {
+        if (state.modeIndicatorTimer) {
+          window.clearTimeout(state.modeIndicatorTimer);
+        }
+
+        els.modeTabs.classList.remove('is-swiping-forward', 'is-swiping-backward');
+        void els.modeIndicator.offsetWidth;
+        els.modeTabs.classList.add(MODES.indexOf(mode) >= MODES.indexOf(previousMode) ? 'is-swiping-forward' : 'is-swiping-backward');
+        state.modeIndicatorTimer = window.setTimeout(function () {
+          els.modeTabs.classList.remove('is-swiping-forward', 'is-swiping-backward');
+          state.modeIndicatorTimer = null;
+        }, 140);
+      } else if (options.animate === false) {
+        if (state.modeIndicatorTimer) {
+          window.clearTimeout(state.modeIndicatorTimer);
+          state.modeIndicatorTimer = null;
+        }
+        els.modeTabs.classList.remove('is-swiping-forward', 'is-swiping-backward');
+      }
+    }
 
     if (mode === 'fourkey') {
       state.expressionMode = false;
@@ -4359,6 +4470,12 @@
   }
 
   function drawGrid(ctx, canvasArea, graphArea, view) {
+    var visibility = state.settings.flowPageVisibility || getDefaultFlowPageVisibility();
+
+    if (visibility.graphGrid === false) {
+      return;
+    }
+
     ctx.save();
     ctx.beginPath();
     ctx.rect(canvasArea.left, canvasArea.top, canvasArea.width, canvasArea.height);
@@ -6615,4 +6732,8 @@
   } else {
     init();
   }
+
+  window.addEventListener('load', function () {
+    dispatchTooltipVisibilityChanged(state.settings.showTooltips !== false);
+  });
 })();

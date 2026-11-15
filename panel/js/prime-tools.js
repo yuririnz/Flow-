@@ -14,6 +14,15 @@
   var SOLID_COLOR_STORAGE_KEY = 'flow-prime-solid-color';
   var MOTION_TOOL_ORDER_STORAGE_KEY = 'flow-motion-tool-order';
   var MOTION_TOOL_VISIBILITY_STORAGE_KEY = 'flow-motion-tool-hidden';
+  var GGB_MODE_STORAGE_KEY = 'flow-gg-bunkai-split-mode';
+  var GGB_PRECOMPOSE_STORAGE_KEY = 'flow-gg-bunkai-precompose';
+  var GGB_MODES = [
+    { name: 'UnDivid', icon: 'Text.png' },
+    { name: 'Divide to newline', icon: 'Row.png' },
+    { name: 'Divide to space', icon: 'Word.png' },
+    { name: 'Divide to character', icon: 'Chara.png' },
+    { name: 'Divide to path parts', icon: 'Parts.png' }
+  ];
   var draggedMotionTool = null;
   var motionToolDragChanged = false;
   var suppressMotionToolClickUntil = 0;
@@ -856,6 +865,104 @@
     });
   }
 
+  function readGGBMode() {
+    try {
+      var value = window.localStorage.getItem(GGB_MODE_STORAGE_KEY);
+      return /^[0-4]$/.test(value || '') ? parseInt(value, 10) : 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  function saveGGBMode(mode) {
+    try {
+      window.localStorage.setItem(GGB_MODE_STORAGE_KEY, String(mode));
+    } catch (error) {}
+  }
+
+  function readGGBPrecompose() {
+    try {
+      return window.localStorage.getItem(GGB_PRECOMPOSE_STORAGE_KEY) === 'true';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function saveGGBPrecompose(enabled) {
+    try {
+      window.localStorage.setItem(GGB_PRECOMPOSE_STORAGE_KEY, enabled ? 'true' : 'false');
+    } catch (error) {}
+  }
+
+  function updateGGBModeButton(button, mode) {
+    if (!button) {
+      return;
+    }
+
+    mode = GGB_MODES[mode] ? mode : 0;
+    var modeInfo = GGB_MODES[mode];
+    var icon = button.querySelector('.motion-tools-action__icon');
+
+    if (icon) {
+      icon.src = 'files/custom/GG_Bunkai/BK_icon/' + modeInfo.icon;
+    }
+
+    button.setAttribute('aria-label', 'Split mode: ' + modeInfo.name);
+    button.setAttribute('title', modeInfo.name + ' · click to cycle split mode');
+  }
+
+  function updateGGBPrecomposeButton(button, enabled) {
+    if (!button) {
+      return;
+    }
+
+    var icon = button.querySelector('.motion-tools-action__icon');
+    if (icon) {
+      icon.src = 'files/custom/GG_Bunkai/BK_icon/' + (enabled ? 'preon.png' : 'preoff.png');
+    }
+
+    button.setAttribute('aria-label', enabled ? 'Precompose on' : 'Precompose off');
+    button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    button.setAttribute('title', enabled ? 'Precompose on · click to turn off' : 'Precompose off · click to turn on');
+  }
+
+  function cycleGGBMode(button) {
+    var mode = (readGGBMode() + 1) % GGB_MODES.length;
+    saveGGBMode(mode);
+    updateGGBModeButton(button, mode);
+    flashButtonState(button, 'is-ok');
+  }
+
+  function toggleGGBPrecompose(button) {
+    var enabled = !readGGBPrecompose();
+    saveGGBPrecompose(enabled);
+    updateGGBPrecomposeButton(button, enabled);
+    flashButtonState(button, 'is-ok');
+  }
+
+  function launchCustomScript(button) {
+    var scriptPath = getPanelPath() + '/files/custom/GG_Bunkai/GG_Bunkai.jsx';
+    var action = '{run:true, mode:' + readGGBMode() + ', precompose:' + (readGGBPrecompose() ? 'true' : 'false') + '}';
+    var script = '$.global.__FLOW_GG_BUNKAI_ACTION__ = ' + action + ';' +
+      'var __flowGGBResult = "ok";' +
+      'try { $.evalFile(new File(' + quoteExtendScriptString(scriptPath) + ')); }' +
+      'catch (e) { __flowGGBResult = "error: " + e.toString(); }' +
+      'delete $.global.__FLOW_GG_BUNKAI_ACTION__;' +
+      '__flowGGBResult;';
+
+    setButtonState(button, 'is-running');
+    button.disabled = true;
+    evalScript(script, function (result) {
+      var ok = result === 'ok';
+      button.disabled = false;
+      flashButtonState(button, ok ? 'is-ok' : 'is-error');
+
+      if (!ok) {
+        showMotionToolAlert('Could not convert text to shapes', 'Flow could not run GG_Bunkai.jsx. Check that the script and its BK_icon folder are installed together, then restart Flow.');
+      }
+    });
+  }
+
   function placeNewNullAtTop() {
     return !!(document.body && document.body.classList.contains('flow-null-at-top-enabled'));
   }
@@ -874,6 +981,21 @@
 
     if (toolName === 'NUL') {
       executeTool(button, toolName, placeNewNullAtTop() ? 'top' : 'selection');
+      return;
+    }
+
+    if (toolName === 'GGB') {
+      launchCustomScript(button);
+      return;
+    }
+
+    if (toolName === 'GBM') {
+      cycleGGBMode(button);
+      return;
+    }
+
+    if (toolName === 'GBP') {
+      toggleGGBPrecompose(button);
       return;
     }
 
@@ -1058,6 +1180,8 @@
     var sequenceInputs = document.querySelectorAll('[data-prime-sequence-num], [data-prime-sequence-step]');
     var secretButton = document.querySelector('[data-motion-tools-secret]');
     var secretAudio = document.getElementById('motionToolsSecretAudio');
+    updateGGBModeButton(document.querySelector('[data-prime-tool="GBM"]'), readGGBMode());
+    updateGGBPrecomposeButton(document.querySelector('[data-prime-tool="GBP"]'), readGGBPrecompose());
 
     restoreSequenceOptions();
 
